@@ -8,13 +8,15 @@ interface Props {
   active: boolean;
   /** One channel away: worth fetching. */
   near: boolean;
+  /** The opening is still arriving. Don't take bandwidth from it. */
+  wait: boolean;
   sound: boolean;
   shape: 'wide' | 'tall';
 }
 
 const clock = (s: number) => `0:${String(Math.floor(s)).padStart(2, '0')}`;
 
-export function Screen({ clip, active, near, sound, shape }: Props) {
+export function Screen({ clip, active, near, wait, sound, shape }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
@@ -51,8 +53,8 @@ export function Screen({ clip, active, near, sound, shape }: Props) {
     <figure className={`screen screen-${shape}`}>
       <video
         ref={video}
-        src={near || active ? clip.src : undefined}
-        poster={clip.poster}
+        src={!wait && (near || active) ? clip.src : undefined}
+        poster={wait ? undefined : clip.poster}
         muted
         loop
         playsInline

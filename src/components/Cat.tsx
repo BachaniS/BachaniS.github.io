@@ -24,8 +24,10 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
  * Cato, loose on the page. It's what she does in the Android app: walks along the bottom of
  * whatever you're looking at, sits down, falls asleep. Pet her if you like.
  */
-export function Cat({ out, sound }: { out: boolean; sound: boolean }) {
-  const button = useRef<HTMLButtonElement>(null);
+export function Cat({ out, sound, says }: { out: boolean; sound: boolean; says?: string }) {
+  const button = useRef<HTMLDivElement>(null);
+  const bubble = useRef<HTMLParagraphElement>(null);
+  const speak = useRef<() => void>(() => {});
   const canvas = useRef<HTMLCanvasElement>(null);
   const hearts = useRef<HTMLSpanElement>(null);
   const pet = useRef<() => void>(() => {});
@@ -101,6 +103,28 @@ export function Cat({ out, sound }: { out: boolean; sound: boolean }) {
       }
     };
 
+    // What she says goes beside her, on whichever side has room. A phone hasn't room on either, so there
+    // it goes over her head and slides along to stay in the window.
+    let wide = 0;
+    const place = () => {
+      const b = bubble.current!;
+      const view = window.innerWidth;
+      const size = el.offsetWidth;
+      if (view > 720) {
+        el.dataset.side = x + size + wide > view - 72 ? 'left' : 'right';
+        return;
+      }
+      const left = Math.min(view - 12 - wide, Math.max(12, x + size / 2)) - x;
+      b.style.setProperty('--left', `${Math.round(left)}px`);
+      b.style.setProperty('--tail', `${Math.round(Math.max(0, size / 2 - left))}px`);
+    };
+    // She stops to say something, then goes back to what she was doing.
+    speak.current = () => {
+      wide = bubble.current!.offsetWidth;
+      if (!reduced && x > 0) begin('sit', 4200);
+      place();
+    };
+
     if (reduced) {
       x = window.innerWidth * 0.3;
       el.style.transform = `translateX(${x}px)`;
@@ -123,19 +147,42 @@ export function Cat({ out, sound }: { out: boolean; sound: boolean }) {
       x = Math.min(x, room());
       show(frameFor(act, now - since));
       el.style.transform = `translateX(${Math.round(x)}px)`;
+      if (bubble.current?.dataset.on) place();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [out, reduced]);
 
+  // One line per channel, said once, shortly after the picture settles.
+  useEffect(() => {
+    const b = bubble.current;
+    if (!b || !out) return;
+    b.dataset.on = '';
+    if (!says) return;
+    const show = setTimeout(() => {
+      b.textContent = says;
+      b.dataset.on = 'yes';
+      speak.current();
+    }, 900);
+    const hide = setTimeout(() => (b.dataset.on = ''), 5600);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+      b.dataset.on = '';
+    };
+  }, [says, out]);
+
   if (!out) return null;
   return (
     <div className="floor">
-      <button ref={button} type="button" className="cat" onClick={() => pet.current()} aria-label="Pet Cato, the cat walking along the bottom of the page">
+      <div ref={button} className="cato">
+      <p ref={bubble} className="bubble" aria-hidden="true" />
+      <button type="button" className="cat" onClick={() => pet.current()} aria-label="Pet Cato, the cat walking along the bottom of the page">
         <canvas ref={canvas} width={24} height={20} aria-hidden="true" />
         <span ref={hearts} className="hearts" aria-hidden="true" />
       </button>
+      </div>
     </div>
   );
 }

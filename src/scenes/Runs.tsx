@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import runs from '../data/jarvis-runs.json';
+import { useMedia } from '../lib/useTuner';
 
 const label: Record<string, string> = {
   'gemma-3-12b': 'Gemma 3 12B',
@@ -22,6 +23,7 @@ const TASKS = runs.tasks.length;
 export function Runs() {
   const plot = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ row: number; col: number } | null>(null);
+  const touch = useMedia('(hover: none)');
   const models = useMemo(() => {
     const seen: { model: string; passed: number; rows: number[] }[] = [];
     runs.rows.forEach((r, i) => {
@@ -79,7 +81,7 @@ export function Runs() {
             <b>{hit.bits[at.col] === '1' ? 'Worked' : 'Failed'}</b> {runs.tasks[at.col]}. {label[hit.model]}, {style[hit.style]}.
           </>
         ) : (
-          <>Best pairing: Gemma 3 12B asked to reason step by step, 84%. Point at any run to see its task.</>
+          <>Best pairing: Gemma 3 12B asked to reason step by step, 84%. {touch ? 'Tap' : 'Point at'} any run to see its task.</>
         )}
       </p>
       <table className="sr-only">

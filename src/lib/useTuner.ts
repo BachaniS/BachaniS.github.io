@@ -27,28 +27,85 @@ export function useMedia(query: string) {
   );
 }
 
+let stopGlide: (() => void) | null = null;
+export const isGliding = () => stopGlide !== null;
+
+/** Scroll at our own pace, so the move into the picture can be seen. Scrolling by hand takes over. */
+function glide(y: number, ms: number) {
+  const root = document.documentElement;
+  const from = window.scrollY;
+  const began = performance.now();
+  const byHand = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+  let raf = 0;
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    stopGlide = null;
+    root.style.scrollSnapType = '';
+    byHand.forEach((t) => window.removeEventListener(t, taken));
+  };
+  // The channel keys go through tuneTo, which stops this itself. These are the ones that scroll on their own.
+  const taken = (e: Event) => {
+    if (!(e instanceof KeyboardEvent) || [' ', 'Home', 'End', 'Tab'].includes(e.key)) stop();
+  };
+  const step = (now: number) => {
+    const t = Math.min(1, (now - began) / ms);
+    const eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+    window.scrollTo({ top: from + (y - from) * eased, behavior: 'instant' });
+    if (t < 1) raf = requestAnimationFrame(step);
+    else stop();
+  };
+  root.style.scrollSnapType = 'none';
+  byHand.forEach((t) => window.addEventListener(t, taken, { passive: true }));
+  stopGlide = stop;
+  raf = requestAnimationFrame(step);
+}
+
+/**
+ * Next door, the page scrolls. Anywhere further, it cuts: snow, then the new channel. Scrolling past
+ * everything in between would be slow, and a strobe of light and dark backgrounds.
+ */
 export function tuneTo(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  stopGlide?.();
+  const to = lineup.findIndex((c) => c.id === id);
+  const mid = window.innerHeight / 2;
+  const at = lineup.findLastIndex((c) => (document.getElementById(c.id)?.getBoundingClientRect().top ?? Infinity) <= mid);
   // Move focus with the view, so keyboard and screen-reader users land on the channel too.
-  el.focus({ preventScroll: true });
+  const land = () => el.focus({ preventScroll: true });
+  const jump = () => {
+    el.scrollIntoView({ behavior: 'instant', block: 'start' });
+    land();
+  };
+  if (reducedMotion()) return jump();
+  if (Math.abs(to - at) > 1) {
+    window.dispatchEvent(new CustomEvent('cut', { detail: jump }));
+    return;
+  }
+  const travel = Math.abs(el.offsetTop - window.scrollY) / window.innerHeight;
+  if (Math.min(to, at) === 0 && travel > 0.6) glide(el.offsetTop, 650 + 520 * travel);
+  else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  land();
 }
 
-/** Which channel fills the middle of the screen. */
+/** Which channel fills the middle of the screen, and which one is behind the header. */
 export function useCurrentChannel() {
   const [current, setCurrent] = useState(0);
+  const [overhead, setOverhead] = useState(0);
   useEffect(() => {
     let queued = 0;
     const read = () => {
       queued = 0;
       const mid = window.innerHeight / 2;
       let best = 0;
+      let top = 0;
       lineup.forEach((c, i) => {
-        const el = document.getElementById(c.id);
-        if (el && el.getBoundingClientRect().top <= mid) best = i;
+        const y = document.getElementById(c.id)?.getBoundingClientRect().top ?? Infinity;
+        if (y <= mid) best = i;
+        if (y <= 32) top = i;
       });
       setCurrent(best);
+      setOverhead(top);
     };
     const onScroll = () => (queued ||= requestAnimationFrame(read));
     read();
@@ -60,7 +117,7 @@ export function useCurrentChannel() {
       window.removeEventListener('resize', onScroll);
     };
   }, []);
-  return current;
+  return { current, overhead };
 }
 
 /** Keep the address bar on the current channel, so a link opens where you left off. */

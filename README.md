@@ -21,6 +21,7 @@ npm run deploy   # build, then publish dist/ to the gh-pages branch
 
 ## Parts worth a look
 
+- `src/scenes/television.ts`: the television you scroll into, modelled in code with three.js. There is no model file.
 - `src/lib/ephemeral.ts`: tic-tac-toe with vanishing pieces, and the Q-learning agent that trains in the browser.
 - `src/scenes/Runs.tsx`: all 1,200 runs of the JARVIS benchmark, drawn from the real results.
 - `src/components/Cat.tsx`: Cato, the cat. You can pet her, or send her home.

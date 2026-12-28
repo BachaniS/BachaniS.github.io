@@ -19,6 +19,8 @@
   --accent: var(--yellow);
   --on-accent: #101010;
 
+  --room: #ff5b35;
+  --room-ink: #1d0a04;
   --bar: 64px;
   --floor: 64px;
   --sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
@@ -27,7 +29,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html {
-  background: var(--blue-deep);
+  background: var(--room);
   scroll-padding-top: 0;
   -webkit-text-size-adjust: 100%;
 }
@@ -62,7 +64,10 @@ section:focus { outline: none; }
   padding: 0 clamp(20px, 4vw, 56px);
   color: #fff; transition: color 0.3s;
 }
-[data-tone='light'] .bar, [data-tone='light'] .tuner { color: #14141a; }
+.bar[data-over='light'], [data-tone='light'] .tuner { color: #14141a; }
+.mark { transition: opacity 0.3s, visibility 0.3s; }
+/* The name is already up in letters a foot high. */
+.bar[data-titled] .mark { opacity: 0; visibility: hidden; }
 .mark { font-stretch: 112%; font-weight: 750; font-size: 1.0625rem; letter-spacing: -0.01em; }
 .bar nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); font-weight: 550; font-size: 0.9375rem; }
 .bar nav a { text-decoration: none; }
@@ -70,7 +75,8 @@ section:focus { outline: none; }
 .bar nav :is(a, button):hover, .mark:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .sound { min-width: 5.2em; text-align: right; }
 
-.tuner { position: fixed; right: 0; top: 50%; translate: 0 -50%; z-index: 40; color: #fff; transition: color 0.3s; }
+.tuner { position: fixed; right: 0; top: 50%; translate: 0 -50%; z-index: 40; color: #fff; transition: color 0.3s, opacity 0.25s; }
+:root:has([data-moving]) .tuner:not(:focus-within) { opacity: 0; }
 .tuner ol { position: relative; }
 /* The needle. */
 .tuner ol::before {
@@ -137,24 +143,39 @@ section:focus { outline: none; }
 .track span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .time { font-variant-numeric: tabular-nums; }
 
-/* 1. Test card */
-.ch-top {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px);
-  background:
-    linear-gradient(var(--paper) 1px, transparent 1px) 0 -1px / 100% var(--g),
-    linear-gradient(90deg, var(--paper) 1px, transparent 1px) -1px 0 / var(--g) 100%, var(--blue);
-  --g: clamp(44px, 5.555vw, 88px);
+/* 1. The set, in its room. The section is taller than the window: scrolling the difference moves the camera into the picture. */
+.channel.ch-top { display: block; padding: 0; }
+.room { --bg: var(--room); --ink: var(--room-ink); --dim: rgb(29 10 4 / 0.8); --accent: var(--room-ink); --on-accent: #fff3e4; }
+/* A phone's window grows as its address bar shrinks away. The stage is as tall as the window ever gets, so the picture always fills it. */
+.ch-top.room { --hidden: calc(100lvh - 100svh); height: calc(100svh + 100lvh); }
+.stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.room .stage { height: 100lvh; }
+.tv { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; touch-action: pan-y; }
+.tv[data-ready] { opacity: 1; }
+.stage h1 {
+  position: absolute; inset: calc(var(--bar) + 1.2vh) 0 auto; text-align: center; white-space: nowrap;
+  font-size: min(12.1vw, 34svh); line-height: 0.8; font-weight: 850; letter-spacing: -0.055em; color: var(--ink);
 }
-.ident { display: grid; gap: 22px; justify-items: start; }
-.ident h1 {
-  font-size: clamp(3.4rem, 8.6vw, 8.6rem); line-height: 0.86; font-weight: 850; font-stretch: 100%; letter-spacing: -0.045em;
-  background: var(--blue); padding: 0.06em 0.12em 0.1em 0; margin-left: -0.04em; width: min-content;
+/* The camera passes between the two names. */
+.stage h1 span { display: inline-block; translate: calc(var(--p, 0) * var(--off) * 60vw) 0; }
+.stage h1 span:first-child { --off: -1; }
+.stage h1 span:last-child { --off: 1; }
+.room :is(.ident, .hint) { opacity: calc(1 - var(--p, 0) * 5); }
+.room:not(.ch-contact)[data-inside] :is(.ident, .hint) { visibility: hidden; }
+.stage .ident { position: absolute; left: clamp(20px, 4vw, 56px); bottom: calc(var(--hidden, 0px) + 40px); width: min(21rem, 25vw); display: grid; gap: 20px; }
+.stage .line { font-size: clamp(1.125rem, 1.45vw, 1.375rem); }
+.hint { position: absolute; right: 72px; bottom: calc(var(--hidden, 0px) + 48px); width: min(15rem, 17vw); text-align: right; text-wrap: balance; font-size: 0.9375rem; color: var(--dim); }
+/* Without a graphics chip: the card itself, flat. */
+.ch-top:not(.room) .stage {
+  display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; grid-template-areas: 'name name' 'ident card' 'hint card';
+  gap: 24px clamp(28px, 4vw, 72px); align-items: end; padding: calc(var(--bar) + 1.2vh) 72px 40px clamp(20px, 4vw, 56px);
 }
-.ident > p { background: var(--blue); }
-.ident .line { max-width: 25em; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); padding: 4px 10px 4px 0; }
-.hint { font-size: 0.9375rem; color: var(--dim); padding: 2px 8px 2px 0; }
-.ident .links { padding: 4px 10px 4px 0; }
-.card { position: relative; justify-self: center; width: min(100%, calc(100svh - var(--bar) - var(--floor) - 40px)); aspect-ratio: 1; display: grid; }
+.ch-top:not(.room) :is(.stage h1, .ident, .hint) { position: static; text-align: left; }
+.ch-top:not(.room) h1 { grid-area: name; font-size: min(10.4vw, 34svh); }
+.ch-top:not(.room) .ident { grid-area: ident; width: auto; max-width: 21rem; }
+.ch-top:not(.room) .hint { grid-area: hint; }
+.ch-top:not(.room) .card { grid-area: card; }
+.card { position: relative; height: 100%; aspect-ratio: 1; display: grid; }
 .card > * { grid-area: 1 / 1; }
 .disc { position: relative; place-self: center; width: 78%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: clamp(5px, 0.7vw, 10px) solid var(--paper); background: #e9b44c; }
 .disc canvas { width: 100%; height: 100%; image-rendering: pixelated; }
@@ -262,8 +283,23 @@ section:focus { outline: none; }
 .cat-note { font-weight: 600; }
 
 /* Cato herself */
-.floor { position: fixed; inset: auto 0 0; z-index: 35; height: 0; pointer-events: none; }
-.cat { position: absolute; left: 0; bottom: 0; width: 72px; height: 60px; pointer-events: auto; cursor: grab; will-change: transform; }
+.floor { position: fixed; inset: auto 0 var(--perch, 0px); z-index: 35; height: 0; pointer-events: none; transition: bottom 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.cato { position: absolute; left: 0; bottom: 0; will-change: transform; }
+.cat { display: block; width: 72px; height: 60px; pointer-events: auto; cursor: grab; }
+.bubble {
+  position: absolute; bottom: calc(100% + 10px); left: var(--left, 24px); width: max-content; max-width: 15rem; padding: 7px 12px 8px;
+  background: #fff; color: #17120a; font-weight: 600; font-size: 0.9375rem; line-height: 1.3;
+  opacity: 0; translate: 0 6px; transition: opacity 0.16s, translate 0.16s;
+}
+.bubble::after { content: ''; position: absolute; left: var(--tail, 0px); top: 100%; width: 12px; height: 9px; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.bubble[data-on='yes'] { opacity: 1; translate: 0 0; }
+@media (min-width: 721px) {
+  .bubble { bottom: 14px; left: calc(100% + 13px); max-width: none; white-space: nowrap; translate: -6px 0; }
+  .bubble::after { left: -9px; top: auto; bottom: 0; width: 9px; height: 12px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .cato[data-side='left'] .bubble { left: auto; right: calc(100% + 13px); translate: 6px 0; }
+  .cato[data-side='left'] .bubble[data-on='yes'] { translate: 0 0; }
+  .cato[data-side='left'] .bubble::after { left: 100%; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+}
 .cat canvas { width: 100%; height: 100%; image-rendering: pixelated; }
 .hearts { position: absolute; left: 50%; top: 0; }
 .hearts i {
@@ -285,17 +321,17 @@ section:focus { outline: none; }
 .skills { display: grid; gap: 10px; font-size: 0.9688rem; line-height: 1.4; padding-top: 8px; }
 .skills dt { font-weight: 700; color: var(--yellow); }
 .skills dd { color: var(--paper); }
-.epg { margin-top: 10px; display: grid; gap: 3px; }
+.epg { --rh: clamp(34px, 4svh, 50px); margin-top: 10px; display: grid; gap: 3px; }
 .epg-head, .epg-lane { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 3px; }
 .epg-years { position: relative; height: 26px; font-weight: 700; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .epg-years span { position: absolute; top: 0; }
 .epg-years .now { right: 0; color: var(--yellow); }
 .lane-name, .show { box-shadow: inset 2px 2px 0 rgb(255 255 255 / 0.28), inset -2px -2px 0 rgb(0 0 30 / 0.4); }
 .lane-name { background: var(--blue-deep); color: var(--yellow); font-weight: 700; font-size: 0.9375rem; line-height: 1.2; display: flex; align-items: center; padding: 0 12px; }
-.epg-row { position: relative; height: calc(var(--rows) * 34px); background: rgb(12 15 110 / 0.5); }
+.epg-row { position: relative; height: calc(var(--rows) * var(--rh)); background: rgb(12 15 110 / 0.5); }
 .show {
-  position: absolute; top: calc(var(--row) * 34px); height: 32px; padding: 0 9px; margin-right: 2px; border-right: 2px solid var(--blue);
-  background: var(--blue-cell); font-weight: 600; font-size: 0.875rem; font-stretch: 88%; line-height: 1.1; text-align: left;
+  position: absolute; top: calc(var(--row) * var(--rh)); height: calc(var(--rh) - 2px); padding: 0 9px; margin-right: 2px; border-right: 2px solid var(--blue);
+  background: var(--blue-cell); font-weight: 600; font-size: clamp(0.875rem, 1.6svh, 1.0625rem); font-stretch: 88%; line-height: 1.1; text-align: left;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .show:hover { background: #474df8; }
@@ -310,10 +346,66 @@ section:focus { outline: none; }
 
 /* 11. Sign-off */
 .ch-contact { grid-template-columns: 1fr; padding: 0; gap: 0; align-items: stretch; grid-template-rows: 1fr 34svh; }
+.ch-contact.room { grid-template-rows: 1fr; transition: background 0.5s, color 0.5s; }
+.ch-contact.off { --bg: #120806; --ink: #ffe9d6; --dim: rgb(255 233 214 / 0.75); --accent: var(--room); --on-accent: #1d0a04; }
+.room .signoff { position: relative; pointer-events: none; max-width: 46vw; padding-right: 0; }
+.room .signoff > * { pointer-events: auto; justify-self: start; }
+.room .mail { color: inherit; }
+.room .signoff { opacity: calc(1 - var(--p, 0) * 2.4); }
+.room .signoff .title { font-size: clamp(2.75rem, 6.6vw, 6.4rem); }
 .signoff { display: grid; gap: 20px; align-content: center; justify-items: start; padding: calc(var(--bar) + 12px) 72px 32px clamp(20px, 4vw, 56px); }
 .signoff .title { font-size: clamp(2.75rem, 7vw, 6.5rem); font-weight: 850; letter-spacing: -0.045em; line-height: 0.92; }
 .mail { font-size: clamp(1.25rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; color: var(--yellow); text-underline-offset: 0.18em; text-decoration-thickness: 2px; overflow-wrap: anywhere; }
 .mail:hover { text-decoration-thickness: 5px; }
+
+/* ---------- Full-frame channels ---------- */
+
+/* The trailer takes the whole width. What it's called and what it is sit in a caption bar underneath, as on the news. */
+@media (min-width: 1001px) {
+  .channel.full { height: 100svh; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding: 0; gap: 0; align-items: stretch; }
+  .full > :is(.screen, .triptych) { order: -1; }
+  .full .screen { width: 100%; height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) 36px; container-type: size; }
+  /* Fill the width, but never crop so far that a caption goes. Past that, fade out at the sides. */
+  .full .screen video { width: min(100%, (100cqh - 36px) * 2.08); height: 100%; aspect-ratio: auto; object-fit: cover; justify-self: center; }
+  /* The picture dissolves under the menu instead of running behind it. */
+  .full .screen video { mask-image: linear-gradient(transparent 30px, #000 84px); }
+  @container (min-aspect-ratio: 2/1) {
+    .full:is(.ch-respawn, .ch-wordle-together) .screen video { mask-image: linear-gradient(transparent 30px, #000 84px), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
+  }
+  /* These two have edges of their own, so they hang below the menu like a picture. */
+  .full:is(.ch-cato, .ch-plint-scan) .screen video { height: calc(100% - var(--bar)); margin-top: var(--bar); mask-image: none; }
+  .full.ch-plint-scan .screen video { width: min(100%, (100cqh - 36px - var(--bar)) * 1.94); }
+  .full.ch-cato .screen video { width: min(100%, (100cqh - 36px - var(--bar)) * 16 / 9); }
+  .full.ch-respawn .title { font-size: clamp(3.6rem, 5.9vw, 6.4rem); }
+  .full.ch-respawn-adventures .title { font-size: clamp(1.2rem, 1.95vw, 1.9rem); }
+  .full .transport { height: 36px; padding: 0 72px 0 clamp(20px, 4vw, 56px); }
+  .full .info {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.25fr) minmax(0, 1.35fr) minmax(0, 0.8fr); grid-template-rows: auto auto 1fr;
+    column-gap: clamp(24px, 3vw, 52px); row-gap: 12px; align-items: start; padding: 8px 72px 30px clamp(20px, 4vw, 56px);
+  }
+  .full .status { grid-area: 1 / 1; margin: 0; }
+  .full .title { grid-area: 2 / 1 / span 2; }
+  .full .line { grid-area: 1 / 2 / span 2; font-size: 1.0625rem; }
+  .full :is(.links, .cat-note) { grid-area: 3 / 2; align-self: end; }
+  .full .facts { grid-area: 1 / 3 / span 3; font-size: 0.9062rem; gap: 7px; }
+  .full .credits { grid-area: 1 / 4 / span 3; grid-template-columns: 1fr; gap: 0; }
+  .full .credits dd + dt { margin-top: 10px; }
+  .full .triptych { justify-content: center; align-items: stretch; min-height: 0; gap: clamp(12px, 1.6vw, 28px); }
+  .full .reel { width: auto; height: 100%; aspect-ratio: auto; }
+  .full .reel .screen { container-type: normal; }
+  .full .reel .screen video { width: auto; aspect-ratio: 9 / 16; }
+  .full .reel .transport { padding: 0; }
+  .full .reel .screen { width: auto; }
+  .full .swap { inset: 0 0 36px; }
+}
+
+/* On a smaller window the trailer's captions sit nearer its edge, so it starts lower to keep them out from under the menu. */
+@media (min-width: 1001px) and (max-height: 800px), (min-width: 1001px) and (max-width: 1180px) {
+  .full.ch-respawn .screen video { height: calc(100% - 38px); margin-top: 38px; width: min(100%, (100cqh - 74px) * 2.08); mask-image: linear-gradient(transparent, #000 40px); }
+  @container (min-aspect-ratio: 2/1) {
+    .full.ch-respawn .screen video { mask-image: linear-gradient(transparent, #000 40px), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+  }
+}
 
 /* ---------- Smaller screens ---------- */
 
@@ -329,14 +421,24 @@ section:focus { outline: none; }
   .runs { gap: 10px; }
   .runs-plot { gap: 6px; }
   .cat { width: 48px; height: 40px; }
+  .full .info { padding-bottom: 16px; row-gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, 0.9fr); }
+  .full .title { font-size: 2.75rem; }
+  .full.ch-respawn .title { font-size: 4rem; }
+  .full.ch-cato .title { font-size: 5rem; }
+  .full.ch-respawn-adventures .title { font-size: 1.3rem; }
+  .full .line { font-size: 1rem; }
+  .full .facts { font-size: 0.875rem; gap: 5px; }
+  .full .button { min-height: 38px; padding: 6px 14px; }
+  .full .links { gap: 6px 18px; }
+  .stage h1 { font-size: min(11.2vw, 34svh); }
 }
 
 @media (max-width: 1180px) and (min-width: 721px) {
-  .channel { padding-right: 64px; }
+  .channel:not(.ch-top, .ch-contact, .full) { padding-right: 64px; }
   .facts li:nth-child(n + 4) { display: none; }
 }
 @media (max-width: 1000px) {
-  .channel:not(.ch-contact) { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 28px; }
+  .channel:not(.ch-contact, .ch-top) { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 28px; }
   .screen-wide, .arena, .migration { justify-self: stretch; }
   .screen-wide { width: 100%; }
   .migration { height: auto; }
@@ -344,7 +446,17 @@ section:focus { outline: none; }
   .triptych { justify-content: flex-start; }
   .reel { width: 33.33%; }
   .guide-top { grid-template-columns: 1fr; }
-  .card { width: min(100%, 60svh); order: -1; justify-self: start; }
+}
+/* Squarer windows: the set goes higher up and the words go under it. Matches the seats in TvSet. */
+@media (max-aspect-ratio: 142/100) {
+  .stage .ident { width: min(33rem, 58vw); }
+  .hint { width: 15rem; }
+}
+@media (max-aspect-ratio: 9/10) {
+  .ch-top:not(.room) .stage { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); grid-template-areas: 'name' 'card' 'ident' 'hint'; }
+  .card { width: 100%; height: auto; max-height: 100%; justify-self: start; align-self: center; }
+  .stage .ident { width: min(26rem, 60vw); }
+  .room .signoff { max-width: none; align-content: end; padding-bottom: 9svh; }
 }
 @media (max-width: 720px) {
   :root { --bar: 56px; }
@@ -352,12 +464,18 @@ section:focus { outline: none; }
   .tuner { display: none; }
   .osd { top: var(--bar); left: auto; right: 16px; translate: none; height: auto; padding-top: 8px; }
   .bar { gap: 12px; }
-  .mark { font-size: 0.9375rem; white-space: nowrap; }
-  .bar nav { gap: 14px; font-size: 0.875rem; }
+  .mark { font-size: clamp(0.8rem, 3.9vw, 0.9375rem); white-space: nowrap; }
+  .bar nav { gap: clamp(9px, 3.4vw, 14px); font-size: clamp(0.76rem, 3.6vw, 0.875rem); white-space: nowrap; }
   .bar nav > :nth-child(3) { display: none; }
   .sound { min-width: 0; }
-  .ident h1 { font-size: clamp(3.1rem, 17vw, 5rem); }
-  .card { width: 100%; }
+  .stage h1 { font-size: min(23.4vw, 17svh); line-height: 0.82; inset: calc(var(--bar) + 10px) 0 auto 18px; text-align: left; }
+  .stage h1 span { display: block; }
+  .stage .ident { left: 20px; right: 20px; bottom: calc(var(--hidden, 0px) + 58px); width: auto; gap: 14px; }
+  .hint { left: 20px; right: 20px; bottom: calc(var(--hidden, 0px) + 22px); width: auto; text-align: left; }
+  .room .signoff { padding: 0 20px 40px; gap: 14px; }
+  .room .signoff .title { font-size: 3.1rem; }
+  .ch-top:not(.room) .stage { padding: calc(var(--bar) + 10px) 20px 22px; gap: 16px; }
+  .ch-top:not(.room) h1 { font-size: min(22.6vw, 17svh); }
   /* Trailers go first, edge to edge: on a phone, a vertical video is the channel. */
   .channel > :is(.screen, .triptych) { order: -1; margin-inline: -20px; }
   .channel > .screen { width: calc(100% + 40px); }
@@ -384,8 +502,35 @@ section:focus { outline: none; }
   .ch-contact { padding: 0; grid-template-rows: 1fr 26svh; }
 }
 
+/* A small phone, or one with its address bar showing: tighten the ending so the words stay clear of the set. */
+@media (max-width: 720px) and (max-height: 720px) and (max-aspect-ratio: 9/10) {
+  .room .signoff { gap: 9px; padding-bottom: 22px; }
+  .room .signoff .title { font-size: 2.6rem; }
+}
+@media (max-width: 720px) and (max-height: 600px) and (max-aspect-ratio: 9/10) {
+  .hint { display: none; }
+  .stage .ident { bottom: calc(var(--hidden, 0px) + 20px); }
+  .room .signoff { gap: 5px; padding-bottom: 14px; }
+  .room .signoff .title { font-size: 2.2rem; }
+  .stage .line, .signoff .line { font-size: 1rem; }
+}
+@media (max-width: 340px) {
+  .links { gap: 6px 14px; font-size: 0.9375rem; }
+}
+/* A phone on its side. */
+@media (max-height: 480px) and (min-width: 480px) {
+  .tuner, .hint, .stage .ident .text-link { display: none; }
+  .stage .ident { width: min(21rem, 28vw); bottom: calc(var(--hidden, 0px) + 22px); gap: 12px; }
+  .stage .line, .signoff .line { font-size: 1rem; }
+  .cat { width: 48px; height: 40px; }
+  .signoff { gap: 8px; padding-block: calc(var(--bar) + 4px) 14px; }
+  .room .signoff .title, .signoff .title { font-size: 2.25rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-snap-type: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .osd { display: none; }
+  .ch-top.room, .room .stage { height: 100svh; }
+  .ch-top.room { --hidden: 0px; }
 }
