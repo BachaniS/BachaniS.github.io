@@ -106,6 +106,21 @@ export const channels = {
     stack: 'Snowflake, Teradata, SQL, Python, Tableau',
     links: [],
   },
+  stimulus: {
+    id: 'stimulus-checks',
+    name: 'Stimulus checks',
+    tone: 'light',
+    status: 'Data study, 2026',
+    line: 'Three checks went out during the pandemic. What was America buying when each one landed?',
+    role: 'All of it. It began as a class assignment.',
+    facts: [
+      'Census retail sales for every month since 1992, seasonally adjusted so a check doesn’t get the credit for Christmas.',
+      'Clustering found four pandemic stories: crashed, carried on, bounced back, took off.',
+      'Does a bigger check mean more spending? Six rounds since 2001 can’t settle it. Leave out the third COVID check and the answer reverses.',
+    ],
+    stack: 'Python, R, pandas, statsmodels, scikit-learn, Streamlit',
+    links: [{ label: 'Source and data', href: 'https://github.com/BachaniS/data-story' }],
+  },
   ephemeral: {
     id: 'ephemeral',
     name: 'Ephemeral',
@@ -116,6 +131,24 @@ export const channels = {
     facts: [],
     stack: 'Q-learning, Python, Gym, Pygame',
     links: [{ label: 'Python source', href: 'https://github.com/BachaniS/ephemeral_tictactoe_RL' }],
+  },
+  schedulease: {
+    id: 'schedulease',
+    name: 'SchedulEase',
+    tone: 'dark',
+    status: 'Foundations of AI, team of three',
+    line: 'A course planner that forecasts burnout. I came up with the formula and built the first version.',
+    role: 'Burnout formula, genetic algorithm and first version. Aliya Jordan and Dhruv Gorasiya turned it into a web app.',
+    facts: [
+      'The formula weighs a course’s workload, the skills you’re missing for it, and how tough the grading is.',
+      'What you learn one semester makes the next one lighter, so the order matters.',
+      'A genetic algorithm breeds 50 plans for 200 generations. Here it runs live, in your browser.',
+    ],
+    stack: 'Python, pandas, FastAPI, Next.js, MongoDB',
+    links: [
+      { label: 'Source', href: 'https://github.com/BachaniS/FAI-project' },
+      { label: 'My first version', href: 'https://github.com/BachaniS/FAI-project/tree/Somesh' },
+    ],
   },
   jarvis: {
     id: 'jarvis',

@@ -86,11 +86,11 @@ export const programs: Program[] = [
     link: { label: 'Source', href: 'https://github.com/BachaniS/IR-project' },
   },
   {
-    id: 'scheduledease', lane: 'AI and data', title: 'SchedulEase', from: m(2025, 3), to: m(2025, 5),
-    when: 'Spring 2025',
-    blurb: 'Plans several semesters of courses with a genetic algorithm that weighs workload, prerequisites and burnout risk.',
+    id: 'schedulease', lane: 'AI and data', title: 'SchedulEase', from: m(2025, 2), to: m(2025, 5),
+    when: 'February to April 2025',
+    blurb: 'Plans four semesters of courses around a burnout formula I came up with, using a genetic algorithm.',
     credit: 'With Aliya Jordan and Dhruv Gorasiya',
-    link: { label: 'Source', href: 'https://github.com/BachaniS/FAI-project' },
+    channel: 'schedulease',
   },
   {
     id: 'jarvis', lane: 'AI and data', title: 'JARVIS', from: m(2025, 9), to: m(2026, 1),
@@ -103,6 +103,12 @@ export const programs: Program[] = [
     when: 'December 2025',
     blurb: 'Ask for gym clothes in plain English. It plans several searches, runs them against a vector index of products, and answers only from what it found.',
     link: { label: 'Source', href: 'https://github.com/BachaniS/LLM_shopping' },
+  },
+  {
+    id: 'stimulus', lane: 'AI and data', title: 'Stimulus checks', from: m(2026, 2), to: m(2026, 4),
+    when: 'February to March 2026',
+    blurb: 'What Americans were buying when each stimulus check landed, from 34 years of Census retail data.',
+    channel: 'stimulus-checks',
   },
   {
     id: 'pipeline', lane: 'AI and data', title: 'Respawn ML pipeline', from: m(2026, 2), to: m(2026, 5),
@@ -128,5 +134,5 @@ export const skills: { group: string; items: string }[] = [
   { group: 'Apps', items: 'Swift, SwiftUI, SpriteKit, ARKit, RoomPlan, React Native, Kotlin' },
   { group: 'Web and APIs', items: 'TypeScript, React, Next.js, Node, Express, FastAPI' },
   { group: 'AI and ML', items: 'Python, scikit-learn, XGBoost, MLflow, Gemini, RAG, LanceDB, on-device inference' },
-  { group: 'Data and cloud', items: 'SQL, Snowflake, Airflow, DVC, Google Cloud, Firebase, Docker, Terraform, GitHub Actions' },
+  { group: 'Data and cloud', items: 'SQL, Snowflake, pandas, statsmodels, R, Airflow, DVC, Google Cloud, Firebase, Docker, Terraform, GitHub Actions' },
 ];

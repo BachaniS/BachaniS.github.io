@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import type { Channel } from '../data/channels';
 
-export function Info({ channel, children }: { channel: Channel; children?: ReactNode }) {
+export function Info({ channel, title, children }: { channel: Channel; title?: ReactNode; children?: ReactNode }) {
   return (
     <div className="info">
       <p className="status">{channel.status}</p>
-      <h2 className="title">{channel.name}</h2>
+      <h2 className="title" aria-label={title ? channel.name : undefined}>{title ?? channel.name}</h2>
       <p className="line">{channel.line}</p>
       {children}
       {channel.links.length > 0 && (

@@ -161,6 +161,8 @@ export function Cat({ out, sound, says }: { out: boolean; sound: boolean; says?:
     b.dataset.on = '';
     if (!says) return;
     const show = setTimeout(() => {
+      // She can leave in the very moment she was about to speak.
+      if (!bubble.current) return;
       b.textContent = says;
       b.dataset.on = 'yes';
       speak.current();

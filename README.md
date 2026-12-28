@@ -23,5 +23,7 @@ npm run deploy   # build, then publish dist/ to the gh-pages branch
 
 - `src/scenes/television.ts`: the television you scroll into, modelled in code with three.js. There is no model file.
 - `src/lib/ephemeral.ts`: tic-tac-toe with vanishing pieces, and the Q-learning agent that trains in the browser.
+- `src/lib/burnout.ts`: the burnout formula I came up with for SchedulEase, and the genetic algorithm that plans a master’s around it. `src/lib/sky.ts` turns the scores into weather.
+- `src/scenes/Receipts.tsx`: what America was buying when each stimulus check landed. The figures in `src/data/checks.ts` come from my [data-story](https://github.com/BachaniS/data-story) study.
 - `src/scenes/Runs.tsx`: all 1,200 runs of the JARVIS benchmark, drawn from the real results.
 - `src/components/Cat.tsx`: Cato, the cat. You can pet her, or send her home.

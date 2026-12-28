@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 import { lineup } from '../data/channels';
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,6 +25,18 @@ export function useMedia(query: string) {
     () => window.matchMedia(query).matches,
     () => false,
   );
+}
+
+/** Turns true the first time a good part of the element is on screen, and stays true. On a phone, that can be well after its channel arrives. */
+export function useSeen(ref: RefObject<HTMLElement | null>, active: boolean, amount = 0.3) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!active || seen) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: amount });
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, [ref, active, seen, amount]);
+  return seen;
 }
 
 let stopGlide: (() => void) | null = null;
@@ -88,10 +100,11 @@ export function tuneTo(id: string) {
   land();
 }
 
-/** Which channel fills the middle of the screen, and which one is behind the header. */
+/** Which channel fills the middle of the screen, which one is behind the header, and its color while it scrolls under there. */
 export function useCurrentChannel() {
   const [current, setCurrent] = useState(0);
   const [overhead, setOverhead] = useState(0);
+  const [under, setUnder] = useState<string>();
   useEffect(() => {
     let queued = 0;
     const read = () => {
@@ -106,6 +119,11 @@ export function useCurrentChannel() {
       });
       setCurrent(best);
       setOverhead(top);
+      // A channel taller than the window runs its text under the menu. Its first and last 64 px are empty, so the color can come and go unseen.
+      const el = document.getElementById(lineup[top].id)!;
+      const r = el.getBoundingClientRect();
+      const tall = top > 0 && r.height > window.innerHeight + 20;
+      setUnder(tall && r.top < -8 && r.bottom > 64 ? getComputedStyle(el).getPropertyValue('--bg') : undefined);
     };
     const onScroll = () => (queued ||= requestAnimationFrame(read));
     read();
@@ -117,7 +135,7 @@ export function useCurrentChannel() {
       window.removeEventListener('resize', onScroll);
     };
   }, []);
-  return { current, overhead };
+  return { current, overhead, under };
 }
 
 /** Keep the address bar on the current channel, so a link opens where you left off. */

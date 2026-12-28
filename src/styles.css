@@ -1,5 +1,5 @@
 /*
-  One station, ten looks. The chrome (bar, tuner, guide, sign-off) is set in Archivo on the blue of a
+  One station, a dozen looks. The chrome (bar, tuner, guide, sign-off) is set in Archivo on the blue of a
   VCR with no tape in it. Each channel then takes its colors and its title from the thing it shows.
 */
 :root {
@@ -231,7 +231,42 @@ section:focus { outline: none; }
 .from { color: #ff8a4c; }
 .to { color: #5cd6ff; }
 
-/* 6. Ephemeral */
+/* 6. Stimulus checks */
+.ch-stimulus-checks { --bg: #86bd66; --ink: #0e2113; --dim: #1c3823; --accent: #0e2113; --on-accent: #eaf7df; }
+.ch-stimulus-checks .title { font-stretch: 62%; font-weight: 850; font-size: clamp(3.5rem, 7vw, 6.5rem); line-height: 0.86; letter-spacing: -0.02em; }
+.receipts { --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; align-self: start; display: grid; gap: 20px; min-width: 0; }
+.receipt-tabs { display: none; }
+.printer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 30px); max-width: 74rem; border-top: 12px solid var(--ink); }
+.receipt { min-width: 0; padding-inline: 2px; overflow: clip; }
+.paper {
+  background: #fffef6; color: #17181a; padding: 18px clamp(10px, 1.2vw, 18px) 26px; font: 400 clamp(0.75rem, 0.92vw, 1rem)/1.2 var(--mono); translate: 0 -102%;
+  /* Torn off along the teeth. */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+/* It has to rest where it is, not on the last frame: Safari can hold a stepped animation one step short of its end. */
+.printer[data-on] .paper { translate: none; animation: print 1.7s steps(30) calc(var(--i) * 0.28s) backwards; }
+@keyframes print { from { translate: 0 -102%; } to { translate: 0 0; } }
+.paper h3 { font: 850 clamp(1.5rem, 2.3vw, 2.25rem)/1 var(--sans); font-stretch: 75%; letter-spacing: -0.02em; }
+.receipt-sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 8px 0 9px; border-bottom: 1.5px dashed #17181a; }
+.paper ul { padding-block: 7px; }
+.paper li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding-block: clamp(1px, 1.05svh - 4px, 7px); cursor: default; }
+.item { justify-self: start; padding: 1px 3px; margin-left: -3px; }
+.price { font-weight: 650; font-variant-numeric: tabular-nums; padding-block: 1px; }
+.price[data-down] { color: #b8230f; }
+.paper i { grid-column: 1 / -1; position: relative; height: 5px; }
+.paper i::before { content: ''; position: absolute; inset-block: 0; left: var(--from); width: var(--long); background: #17181a; }
+.paper i[data-down]::before { background: #c8301a; }
+.paper [data-mark] .item { background: var(--pen); }
+.paper [data-mark='yellow'] { --pen: #ffe45c; }
+.paper [data-mark='pink'] { --pen: #ffb8d6; }
+.paper [data-mark='blue'] { --pen: #a6dcff; }
+.paper [data-mark='orange'] { --pen: #ffc583; }
+.receipt-total { display: flex; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1.5px dashed #17181a; font-weight: 750; font-size: 1.15em; }
+.receipt-foot { margin-top: 7px; }
+.receipts-read { max-width: 52em; min-height: 3em; }
+.receipts-read span { color: var(--dim); }
+
+/* 7. Ephemeral */
 .ch-ephemeral { --bg: #ffd22e; --ink: #17120a; --dim: #4b3d12; --accent: #17120a; --on-accent: #ffd22e; }
 .ch-ephemeral .title {
   font-weight: 900; font-stretch: 125%; font-size: clamp(2.5rem, 4.3vw, 4rem);
@@ -256,7 +291,36 @@ section:focus { outline: none; }
 .verdict { min-height: 3em; }
 .drills { display: grid; gap: 8px; }
 
-/* 7. JARVIS */
+/* 8. SchedulEase */
+.ch-schedulease { --bg: #1b4b82; --ink: #fff; --dim: rgb(255 255 255 / 0.86); --accent: #ffd23f; --on-accent: #1c1500; }
+.ch-schedulease .title { font-size: clamp(2.75rem, 4.9vw, 4.6rem); font-stretch: 100%; letter-spacing: -0.035em; }
+.ch-schedulease > .info, .forecast > :not(.sky) { position: relative; z-index: 1; }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.forecast { align-self: stretch; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 14px; min-width: 0; }
+.goals { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-weight: 600; }
+.goals > span { margin-right: 6px; }
+.goal { min-height: 40px; padding: 6px 14px; font-weight: 680; }
+.goal:hover { background: rgb(255 255 255 / 0.16); }
+.goal[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.terms { display: grid; grid-template: minmax(0, 1fr) auto auto auto / repeat(4, minmax(0, 1fr)); }
+.term { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; padding-inline: clamp(8px, 1vw, 16px); border-left: 1px solid rgb(255 255 255 / 0.3); min-width: 0; }
+.term:first-child { padding-left: 0; border-left: 0; }
+.term h3 { display: grid; font-size: 0.9375rem; font-weight: 600; line-height: 1.2; }
+.term strong { font-size: clamp(3rem, 5.4vw, 5.25rem); line-height: 0.9; font-weight: 850; font-stretch: 80%; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 52px; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgb(255 255 255 / 0.45); text-align: left; font-size: 0.9375rem; line-height: 1.2; font-weight: 550; }
+.pick b { font-variant-numeric: tabular-nums; }
+.pick:not(:disabled):hover span { text-decoration: underline; text-underline-offset: 3px; }
+.pick[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 6px var(--accent); }
+.outlook { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.outlook small { font-size: 0.9375rem; font-weight: 400; color: var(--dim); }
+.formula { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, auto); gap: 4px clamp(12px, 1.8vw, 30px); align-items: end; }
+.formula div { display: flex; flex-direction: column-reverse; }
+.formula dt { font-size: 0.875rem; color: var(--dim); }
+.formula dd { font-size: clamp(1.25rem, 2vw, 1.875rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.formula i { font-style: normal; font-weight: 400; }
+.formula .formula-name dd { font-size: 1.125rem; font-weight: 650; letter-spacing: 0; white-space: normal; }
+
+/* 9. JARVIS */
 .ch-jarvis { --bg: #23082c; --ink: #ffeefb; --dim: #d3aed0; --accent: #ff86dc; --on-accent: #23082c; }
 .ch-jarvis .title { font: 400 clamp(3rem, 5.6vw, 5rem)/0.9 var(--osd); letter-spacing: 0; }
 .runs { display: grid; gap: 20px; align-content: center; min-width: 0; }
@@ -273,11 +337,11 @@ section:focus { outline: none; }
 .probe { fill: #fff; }
 .runs-read { min-height: 3em; max-width: 44em; }
 
-/* 8. Wordle Together */
+/* 10. Wordle Together */
 .ch-wordle-together { --bg: #121213; --ink: #f8f8f8; --dim: #b5b5bb; --accent: #6bb365; --on-accent: #0b160a; }
 .ch-wordle-together .title { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; font-weight: 700; letter-spacing: -0.02em; }
 
-/* 9. Cato */
+/* 11. Cato */
 .ch-cato { --bg: #fdebf1; --ink: #4a3546; --dim: #6d5267; --accent: #a8325c; --on-accent: #fff; }
 .ch-cato .title { font: 400 clamp(5rem, 9vw, 8.5rem)/0.74 'Jersey 15', var(--sans); letter-spacing: 0.01em; }
 .cat-note { font-weight: 600; }
@@ -293,6 +357,8 @@ section:focus { outline: none; }
 }
 .bubble::after { content: ''; position: absolute; left: var(--tail, 0px); top: 100%; width: 12px; height: 9px; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .bubble[data-on='yes'] { opacity: 1; translate: 0 0; }
+/* White on white paper would vanish. Same outline as the cat. */
+[data-tone='light'] .bubble { filter: drop-shadow(2px 0 #4a2c2a) drop-shadow(-2px 0 #4a2c2a) drop-shadow(0 2px #4a2c2a) drop-shadow(0 -2px #4a2c2a); }
 @media (min-width: 721px) {
   .bubble { bottom: 14px; left: calc(100% + 13px); max-width: none; white-space: nowrap; translate: -6px 0; }
   .bubble::after { left: -9px; top: auto; bottom: 0; width: 9px; height: 12px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
@@ -309,7 +375,7 @@ section:focus { outline: none; }
 }
 @keyframes float { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: var(--dx) -54px; } }
 
-/* 10. Guide */
+/* 12. Guide */
 .ch-guide { display: block; padding-top: calc(var(--bar) + 16px); }
 .guide-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 88px); align-items: start; }
 .guide-now { display: grid; gap: 14px; }
@@ -344,7 +410,7 @@ section:focus { outline: none; }
 .listing details > :not(summary) { padding: 0 14px; }
 .listing details > :last-child { padding-bottom: 16px; }
 
-/* 11. Sign-off */
+/* 13. Sign-off */
 .ch-contact { grid-template-columns: 1fr; padding: 0; gap: 0; align-items: stretch; grid-template-rows: 1fr 34svh; }
 .ch-contact.room { grid-template-rows: 1fr; transition: background 0.5s, color 0.5s; }
 .ch-contact.off { --bg: #120806; --ink: #ffe9d6; --dim: rgb(255 233 214 / 0.75); --accent: var(--room); --on-accent: #1d0a04; }
@@ -420,6 +486,18 @@ section:focus { outline: none; }
   .ch-cato .title { font-size: 5.5rem; }
   .runs { gap: 10px; }
   .runs-plot { gap: 6px; }
+  .ch-stimulus-checks .title { font-size: 4.5rem; }
+  .receipts { gap: 10px; }
+  .paper { padding: 10px 12px 18px; }
+  .paper h3 { font-size: 1.375rem; }
+  .receipt-sub { padding: 4px 0 5px; }
+  .paper ul { padding-block: 4px; }
+  .paper i { height: 4px; }
+  .receipts-read { font-size: 0.9375rem; line-height: 1.4; }
+  .forecast { gap: 8px; }
+  .term strong { font-size: 3.25rem; }
+  .pick { min-height: 44px; margin-top: 5px; padding-top: 4px; font-size: 0.875rem; }
+  .formula .formula-name dd { font-size: 1rem; }
   .cat { width: 48px; height: 40px; }
   .full .info { padding-bottom: 16px; row-gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, 0.9fr); }
   .full .title { font-size: 2.75rem; }
@@ -433,6 +511,19 @@ section:focus { outline: none; }
   .stage h1 { font-size: min(11.2vw, 34svh); }
 }
 
+@media (max-width: 1180px) and (min-width: 1001px) {
+  /* These two need the width more than the words do. */
+  .channel:is(.ch-stimulus-checks, .ch-schedulease) { grid-template-columns: 18.5rem minmax(0, 1fr); gap: 32px; }
+  :is(.ch-stimulus-checks, .ch-schedulease) .line { font-size: 1.0625rem; }
+  :is(.ch-stimulus-checks, .ch-schedulease) .facts { font-size: 0.875rem; gap: 7px; }
+  :is(.ch-stimulus-checks, .ch-schedulease) .info { gap: 14px; }
+  .ch-stimulus-checks .title { font-size: 3.6rem; }
+  .ch-schedulease .title { font-size: 2.7rem; }
+  .pick { font-size: 0.875rem; }
+  .goal { padding-inline: 10px; }
+  .formula { column-gap: 12px; }
+  .formula dd { font-size: 1.1875rem; }
+}
 @media (max-width: 1180px) and (min-width: 721px) {
   .channel:not(.ch-top, .ch-contact, .full) { padding-right: 64px; }
   .facts li:nth-child(n + 4) { display: none; }
@@ -440,6 +531,9 @@ section:focus { outline: none; }
 @media (max-width: 1000px) {
   .channel:not(.ch-contact, .ch-top) { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 28px; }
   .screen-wide, .arena, .migration { justify-self: stretch; }
+  .terms { grid-template-rows: 190px auto auto auto; }
+  .paper li { padding-block: 3px; }
+  .ch-stimulus-checks .info { gap: 14px; }
   .screen-wide { width: 100%; }
   .migration { height: auto; }
   .migration canvas { height: 46svh; }
@@ -494,6 +588,28 @@ section:focus { outline: none; }
   .board { gap: 9px; }
   .drills { grid-template-columns: repeat(3, 1fr); }
   .drills .button { padding: 8px 10px; justify-content: center; text-align: center; line-height: 1.15; font-size: 0.9375rem; }
+  .receipt-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .receipt-tabs button { min-height: 44px; font-weight: 700; border: 2px solid var(--ink); }
+  .receipt-tabs [aria-pressed='true'] { background: var(--ink); color: var(--on-accent); }
+  .receipts { gap: 14px; }
+  .printer { grid-template-columns: minmax(0, 1fr); }
+  .receipt:not([data-front]) { display: none; }
+  .paper { padding: 18px 18px 28px; font-size: 0.9375rem; }
+  .printer[data-on] .paper { animation-delay: 0s; animation-duration: 1.2s; }
+  .paper h3 { font-size: 2rem; }
+  .paper li { padding-block: 3px; }
+  /* A phone's forecast runs down the page, a row for each semester. */
+  .terms { grid-template: none / minmax(0, 1fr); }
+  .term, .term:first-child { grid-row: auto; grid-template: auto auto auto / 34% minmax(0, 1fr); column-gap: 18px; padding: 14px 0; border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.4); }
+  .weather { grid-row: 1 / -1; min-height: 140px; }
+  .term h3 { grid-template-columns: 1fr auto; align-items: end; }
+  .term h3 strong { grid-area: 1 / 2 / span 2; font-size: 3rem; }
+  .goals > span { flex-basis: 100%; }
+  .goals { gap: 4px; }
+  .goal { min-height: 44px; padding-inline: 9px; }
+  .formula { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .formula .formula-name { grid-column: 1 / -1; }
+  .formula dd { font-size: 1.5rem; }
   .runs-model { grid-template-columns: 5.4rem minmax(0, 1fr) 2.6rem; gap: 8px; }
   .runs-name { font-size: 0.8125rem; }
   .runs-rate { font-size: 1.0625rem; }
@@ -531,6 +647,7 @@ section:focus { outline: none; }
   html { scroll-snap-type: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .osd { display: none; }
+  .printer .paper, .printer[data-on] .paper { translate: none; animation: none; }
   .ch-top.room, .room .stage { height: 100svh; }
   .ch-top.room { --hidden: 0px; }
 }

@@ -8,7 +8,9 @@ import { channels, clip, contact, lineup } from './data/channels';
 import { has3d } from './lib/has3d';
 import { isGliding, tuneTo, useChannelUrl, useCurrentChannel, useMedia } from './lib/useTuner';
 import { Ephemeral } from './scenes/Ephemeral';
+import { Forecast } from './scenes/Forecast';
 import { Migration } from './scenes/Migration';
+import { Receipts } from './scenes/Receipts';
 import { Runs } from './scenes/Runs';
 import { TestCard } from './scenes/TestCard';
 import { TvSet } from './scenes/TvSet';
@@ -27,13 +29,18 @@ const triptych = [
   clip('adventures-thousand-walls', 'the Thousand Walls trailer'),
 ];
 
+/** The weight comes off as you read it. */
+const easing = Array.from('SchedulEase', (letter, i) => <span key={i} aria-hidden="true" style={{ fontWeight: 900 - i * 72 }}>{letter}</span>);
+
 /** What Cato has to say about each channel. */
 const says: Record<string, string> = {
   respawn: 'I don’t do push-ups.',
   'respawn-adventures': 'I could take that dragon.',
   'plint-scan': 'It measured every wall and missed my bed.',
   'apple-finance-data': 'Seventy terabytes. I supervised.',
+  'stimulus-checks': 'I spent mine on tuna.',
   ephemeral: 'Train it first. Then lose to it.',
+  schedulease: 'I sleep sixteen hours. No burnout.',
   jarvis: 'I ignore 38% of commands too.',
   'wordle-together': 'Five letters? MEOWS.',
   cato: 'This one’s about me.',
@@ -49,7 +56,7 @@ function Section({ id, name, className = '', children }: { id: string; name: str
 }
 
 export default function App() {
-  const { current, overhead } = useCurrentChannel();
+  const { current, overhead, under } = useCurrentChannel();
   useChannelUrl(current);
   const [sound, setSound] = useState(false);
   const [catHome, setCatHome] = useState(() => localStorage.getItem('cato') === 'home');
@@ -165,7 +172,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#guide">Skip to the guide</a>
-      <header className="bar" data-over={toneOf(lineup[overhead])} data-titled={(overhead === 0 && inRoom('top')) || undefined}>
+      <header className="bar" style={{ backgroundColor: under }} data-over={toneOf(lineup[overhead])} data-titled={(overhead === 0 && inRoom('top')) || undefined}>
         <button type="button" className="mark" onClick={() => tuneTo('top')}>Somesh Bachani</button>
         <nav aria-label="Main">
           <button type="button" onClick={() => tuneTo('guide')}>Guide</button>
@@ -245,9 +252,19 @@ export default function App() {
           <Migration active={on('apple-finance-data')} />
         </Section>
 
+        <Section id="stimulus-checks" name="Stimulus checks">
+          <Info channel={channels.stimulus} />
+          <Receipts active={on('stimulus-checks')} />
+        </Section>
+
         <Section id="ephemeral" name="Ephemeral">
           <Info channel={channels.ephemeral} />
           <Ephemeral />
+        </Section>
+
+        <Section id="schedulease" name="SchedulEase">
+          <Info channel={channels.schedulease} title={easing} />
+          <Forecast active={on('schedulease')} />
         </Section>
 
         <Section id="jarvis" name="JARVIS">
