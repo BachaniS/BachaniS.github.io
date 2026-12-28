@@ -1,0 +1,200 @@
+{
+"tasks": [
+"Open google.com",
+"Go to youtube.com",
+"Navigate to wikipedia.org",
+"Open stackoverflow.com",
+"Go to github.com",
+"Navigate to reddit.com",
+"Open linkedin.com",
+"Go to amazon.com",
+"Navigate to twitter.com",
+"Open facebook.com",
+"Open Google Chrome",
+"Open Visual Studio Code",
+"Open Safari",
+"Open Terminal",
+"Create a folder named 'TestFolder' on the Desktop",
+"Open System Settings",
+"Get the title of the current page on Google",
+"Create an empty text file called notes.txt on the Desktop",
+"Wait for a page to load that takes longer than expected",
+"List files in the Documents directory",
+"Delete the file notes.txt from the Desktop if it exists",
+"Take a screenshot and save it to the Desktop",
+"Open Mail app and bring the main window to front",
+"Try to open a non-existent website and handle the error",
+"Search for an element that doesn't exist and handle the exception",
+"Mute the system volume",
+"Increase the system volume",
+"Open Safari and navigate to https://www.google.com",
+"Open Notes app and create a new note",
+"Handle a popup if it appears on the website",
+"Open Finder and show the Downloads folder",
+"Unmute the system volume",
+"Search for 'python programming' on Google",
+"Dim the screen brightness",
+"Go to Google, search for 'weather', and press enter",
+"Recover from a stale element reference error",
+"Open Calendar app and switch to month view",
+"Use the Wikipedia search bar to find 'artificial intelligence'",
+"Open Amazon and search for 'laptop'",
+"Move a file from Desktop to Documents (assume a file named test.txt)",
+"Open Wikipedia, search for 'Python', and read the article title",
+"Find the main heading on Wikipedia's Python page",
+"Find the trending topics on Twitter",
+"Find the search box on YouTube and type 'music videos'",
+"Navigate to YouTube, search for 'tutorials', and click the first video",
+"Search for 'selenium webdriver' on Stack Overflow",
+"Get the number of repositories found on GitHub search",
+"Find the search box on GitHub and type 'machine learning'",
+"Go to GitHub, search for 'openai', and view the results",
+"Extract the channel name from the first YouTube video in search results"
+],
+"rows": [
+{
+"model": "gemma-3-12b",
+"style": "cot",
+"passed": 42,
+"bits": "11111111111111110111101111111111111111111110010000"
+},
+{
+"model": "gemma-3-12b",
+"style": "zero_shot",
+"passed": 38,
+"bits": "11111111111111111111111111111101010110110110000000"
+},
+{
+"model": "gemma-3-12b",
+"style": "few_shot",
+"passed": 36,
+"bits": "11111111111111111111111110001100101101111110000000"
+},
+{
+"model": "gemma-3-12b",
+"style": "react_style",
+"passed": 36,
+"bits": "11111111111111111111111011111111010110010100000000"
+},
+{
+"model": "mistral-nemo-instruct-2407",
+"style": "few_shot",
+"passed": 35,
+"bits": "11111111111111111101111111101011101001101010000000"
+},
+{
+"model": "qwen3-8b",
+"style": "few_shot",
+"passed": 35,
+"bits": "11111111111111111101111111110011101001101100000000"
+},
+{
+"model": "gemma-3-4b",
+"style": "react_style",
+"passed": 33,
+"bits": "11111111111111111111101001101111110110010000000000"
+},
+{
+"model": "mistral-nemo-instruct-2407",
+"style": "zero_shot",
+"passed": 33,
+"bits": "11111111111111111110110111111111010010000010000000"
+},
+{
+"model": "gemma-3-4b",
+"style": "few_shot",
+"passed": 33,
+"bits": "11111111111111111111011111010110101111000000000000"
+},
+{
+"model": "mistral-7b-instruct-v0.3",
+"style": "zero_shot",
+"passed": 33,
+"bits": "11111111111111111111111111101111010000000000001000"
+},
+{
+"model": "qwen3-8b",
+"style": "zero_shot",
+"passed": 32,
+"bits": "11111111111111111111111101110011101001000000000000"
+},
+{
+"model": "mistral-7b-instruct-v0.3",
+"style": "cot",
+"passed": 31,
+"bits": "11111111111111100101111001111011011010110000000000"
+},
+{
+"model": "mistral-nemo-instruct-2407",
+"style": "react_style",
+"passed": 31,
+"bits": "11111111111111110110111111101111010010000000000000"
+},
+{
+"model": "gemma-3-4b",
+"style": "cot",
+"passed": 31,
+"bits": "11111111111111111111101010111110000110010000000000"
+},
+{
+"model": "mistral-7b-instruct-v0.3",
+"style": "few_shot",
+"passed": 31,
+"bits": "11111111111101101111110110010100101001101001100000"
+},
+{
+"model": "qwen3-8b",
+"style": "react_style",
+"passed": 31,
+"bits": "11111111111111111111111101111011100000000000000000"
+},
+{
+"model": "mistral-nemo-instruct-2407",
+"style": "cot",
+"passed": 31,
+"bits": "11111111111111111110111001101001011000101100000000"
+},
+{
+"model": "qwen3-4b",
+"style": "few_shot",
+"passed": 31,
+"bits": "11111111111111111100011110010100101011001001100000"
+},
+{
+"model": "qwen3-8b",
+"style": "cot",
+"passed": 29,
+"bits": "11111111111111111111111101011001100000000000000000"
+},
+{
+"model": "qwen3-4b",
+"style": "zero_shot",
+"passed": 27,
+"bits": "11111111111111111111110010010100100100000000000000"
+},
+{
+"model": "gemma-3-4b",
+"style": "zero_shot",
+"passed": 27,
+"bits": "11111111111111111011101000101100010100010000000000"
+},
+{
+"model": "qwen3-4b",
+"style": "cot",
+"passed": 22,
+"bits": "11111111111111111011011000000000010000000000000000"
+},
+{
+"model": "qwen3-4b",
+"style": "react_style",
+"passed": 22,
+"bits": "11111111111111111001010100010000000100000000000000"
+},
+{
+"model": "mistral-7b-instruct-v0.3",
+"style": "react_style",
+"passed": 17,
+"bits": "11111111111110000010000110000010000000000000000000"
+}
+]
+}

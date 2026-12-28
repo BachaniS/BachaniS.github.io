@@ -1,73 +1,26 @@
-# React + TypeScript + Vite
+# bachanis.github.io
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My portfolio, built as a TV you channel-surf. Scroll, use the arrow keys, or type a channel number.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # local preview
+npm run build    # type-check and build into dist/
+npm run deploy   # build, then publish dist/ to the gh-pages branch
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Where things live
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| To change | Edit |
+|---|---|
+| Project copy, links, channel order | `src/data/channels.ts` |
+| The guide: timeline, skills | `src/data/guide.ts` |
+| Trailers and posters | `public/media/` |
+| Résumé | `../resume/generate_resumes.py`, which also writes `public/Somesh_Bachani_Resume.pdf` |
+| Name, description, link preview | `index.html`, `public/og.jpg` |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Parts worth a look
+
+- `src/lib/ephemeral.ts`: tic-tac-toe with vanishing pieces, and the Q-learning agent that trains in the browser.
+- `src/scenes/Runs.tsx`: all 1,200 runs of the JARVIS benchmark, drawn from the real results.
+- `src/components/Cat.tsx`: Cato, the cat. You can pet her, or send her home.
