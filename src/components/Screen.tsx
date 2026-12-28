@@ -28,7 +28,9 @@ export function Screen({ clip, active, near, sound, shape }: Props) {
     const v = video.current;
     if (!v) return;
     v.muted = !sound;
-    if (wants) v.play().catch(() => {
+    if (wants) v.play().catch((e: DOMException) => {
+      // Pausing a trailer that is still loading also lands here. That one should stay stopped.
+      if (e.name !== 'NotAllowedError') return;
       // Browsers refuse sound before a click. Play silently instead of not at all.
       v.muted = true;
       v.play().catch(() => {});
